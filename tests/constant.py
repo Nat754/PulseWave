@@ -23,8 +23,7 @@ class Links:
         'https://app.dev.pulsewave.ru/',
         'https://api.dev.pulsewave.ru/docs/',
         'https://pulsewave.ru/',
-        'https://app.pulsewave.ru/',
-        'https://api.pulsewave.ru/api/healthcheck/'
+        'https://app.pulsewave.ru/'
     ]
 
 
