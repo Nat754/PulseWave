@@ -10,6 +10,12 @@ class TestHeader:
     link = Links
     tdata = TestData
 
+    @pytest.mark.parametrize('url', tdata.PAGES_APP)
+    def test_logo_is_visible(self, header_open, driver, url):
+        print(header_open.get_header_logo().text)
+
+
+
     @pytest.mark.smoke
     @pytest.mark.parametrize('url', tdata.PAGES_APP)
     @allure.title("H.2 Проверка редиректа на главную страницу при клике на логотип")

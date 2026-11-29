@@ -8,14 +8,14 @@ class Links:
     # START_PAGE = 'https://new.front.pulsewave.ru/'
     MAIN_PAGE = 'https://app.pulsewave.ru/' if START_PAGE == 'https://pulsewave.ru/' \
         else 'https://app.dev.pulsewave.ru/'
-    BASE_URL = 'https://api.pulsewave.ru/' if START_PAGE == 'https://pulsewave.ru/' else 'https://api.dev.pulsewave.ru/'
+    BASE_URL = 'https://api.pulsewave.ru/api/v3/'
     MAIN_PAGE_HOME = f'{START_PAGE}home'
     LOGIN_PAGE = f'{MAIN_PAGE}auth/login'
     SIGNUP_PAGE = f'{MAIN_PAGE}auth/signup'
     TERMS = f'{START_PAGE}terms/'
     WORKSPACE = f'{MAIN_PAGE}workspaces'
     PRIVACY = f'{START_PAGE}privacy/'
-    PASSWORD_RECOVERY = f'{MAIN_PAGE}auth/password?email='
+    PASSWORD_RECOVERY = f'{MAIN_PAGE}auth/password/reset'
     MAIL_URL = 'https://mail.ru/'
     LI_URL = 'https://www.linkedin.com/company/pulsewave-team'
     AVAILABILITY_URLS = [
@@ -48,6 +48,7 @@ class Messages:
     TO_MAIN_TEXT = 'На главную'
     TITLE_ERROR = 'Ошибка'
     OLD_LINK = 'Эта ссылка устарела.\nВы будете перенаправлены на страницу авторизации.'
+    RESEND_MSG = 'Повторную отправку можно сделать не чаще раза в сутки'
 
 
 class TestData:

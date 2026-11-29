@@ -117,7 +117,9 @@ class ApiConstant:
         "name_mark": faker.first_name()
     }
 
-    INVITE_USER = {"email": email_auth}
+    INVITE_USER = {"email": email_auth, "role_id": 2}
+
+    ROLES = {1: 'Владелец', 2: 'Редактор', 3: 'Участник', 4: 'Наблюдатель'}
 
     PUT_NOTIFICATION = {"read": True}
 

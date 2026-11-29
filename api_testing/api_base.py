@@ -89,56 +89,63 @@ class ApiBase:
         with allure.step('Получить access токен пользователя'):
             url = f'{Links.BASE_URL}auth/jwt/create/'
             response = requests.post(url, json={"email": my_email, "password": my_password})
-            jwt = f"JWT {response.json()['access']}"
-            refresh = f"{response.json()['refresh']}"
-            return jwt, refresh
+            auth = f"JWT {response.json()['access']}"
+            return auth
 
     def get_auth_user_id(self):
         with allure.step("Получить id авторизованного пользователя"):
-            jwt = self.create_tokens(email1, password0)[0]
+            auth = self.create_tokens(email1, password0)
             url = f'{self.link.BASE_URL}auth/users/me/'
-            response = requests.get(url, headers={'accept': 'application/json', 'Authorization': f"{jwt}"})
+            response = requests.get(url, headers={'accept': 'application/json', 'Authorization': auth})
             user_id = response.json()['id']
             return user_id
 
-    def get_workspace_id(self):
+    def get_auth_workspace_id_and_invite_user_id(self):
         with allure.step("Получить id рабочего пространства"):
-            jwt = self.create_tokens(email1, password0)[0]
-            url = f'{self.link.BASE_URL}api/workspace/'
-            response = requests.post(url, headers={'accept': 'application/json', 'Authorization': f"{jwt}"},
-                                     json=ApiConstant.WORKSPACE)
+            auth = self.create_tokens(email1, password0)
+            url = f'{self.link.BASE_URL}workspaces/'
+            response = requests.get(url, headers={'accept': 'application/json', 'Authorization': auth})
             workspaces_id = [item['id'] for item in response.json()]
             workspace_id = random.choice(workspaces_id)
-            return workspace_id
+            invite_user_id = response.json()[0]['invited'][0]['id'] if response.json()[0]['invited'] else None
+            return auth, workspace_id, invite_user_id
+
+    def get_auth_workspace_id(self):
+        with allure.step("Получить id рабочего пространства"):
+            auth = self.create_tokens(email1, password0)
+            url = f'{self.link.BASE_URL}workspaces/'
+            response = requests.get(url, headers={'accept': 'application/json', 'Authorization': auth})
+            workspaces_id = [item['id'] for item in response.json()]
+            workspace_id = random.choice(workspaces_id)
+            return auth, workspace_id
 
     def get_board_id(self):
         with allure.step("Получить id доски"):
-            jwt = self.create_tokens(email1, password0)[0]
-            workspace_id = self.get_workspace_id()
-            url = f'{self.link.BASE_URL}api/workspace/{workspace_id}/boards/'
-            response = requests.post(url, headers={'accept': 'application/json', 'Authorization': f"""{jwt}"""},
+            auth, workspace_id = self.get_auth_workspace_id()
+            url = f'{self.link.BASE_URL}workspaces/{workspace_id}/boards/'
+            response = requests.post(url, headers={'accept': 'application/json', 'Authorization': auth},
                                      json={"name": faker.job()[:50], "work_space": f"{workspace_id}"})
             board_id = response.json()['id']
             return workspace_id, board_id
 
     def get_board_column_id(self):
         with allure.step("Получить id колонки"):
-            jwt = self.create_tokens(email1, password0)[0]
+            auth = self.create_tokens(email1, password0)
             workspace_id, board_id = self.get_board_id()
-            url = f'{self.link.BASE_URL}api/boards/{board_id}/column/'
-            requests.post(url, headers={'accept': 'application/json', 'Authorization': f"""{jwt}"""},
+            url = f'{self.link.BASE_URL}boards/{board_id}/column/'
+            requests.post(url, headers={'accept': 'application/json', 'Authorization': auth},
                           json=ApiConstant.BOARD_CREATE)
-            response = requests.get(url, headers={'accept': 'application/json', 'Authorization': f"""{jwt}"""})
+            response = requests.get(url, headers={'accept': 'application/json', 'Authorization': auth})
             columns_id = [i['id'] for i in response.json()]
             column_id = random.choice(columns_id)
             return board_id, column_id
 
     def get_column_task_id(self):
         with allure.step("Получить id задачи"):
-            jwt = self.create_tokens(email1, password0)[0]
+            auth = self.create_tokens(email1, password0)
             board_id, column_id = self.get_board_column_id()
-            url = f'{self.link.BASE_URL}api/column/{column_id}/task/'
-            response = requests.post(url, headers={'accept': 'application/json', 'Authorization': f"""{jwt}"""},
+            url = f'{self.link.BASE_URL}column/{column_id}/task/'
+            response = requests.post(url, headers={'accept': 'application/json', 'Authorization': auth},
                                      json=ApiConstant.CREATE_TASK)
             task_id = response.json()['id']
             return column_id, task_id

@@ -10,10 +10,10 @@ from selenium.webdriver.chrome.options import Options as ChromeOptions
 def driver():
     print(f'\nstart chrome browser...')
     chrome_options = ChromeOptions()
-    chrome_options.add_argument('--headless')
-    # chrome_options.add_argument('--start-maximized')
+    # chrome_options.add_argument('--headless')
+    chrome_options.add_argument('--start-maximized')
     driver = webdriver.Chrome(options=chrome_options)
-    driver.set_window_size(1920, 1080)
+    # driver.set_window_size(1920, 1080)
     yield driver
     print(f'\nquit chrome browser...')
     driver.quit()
