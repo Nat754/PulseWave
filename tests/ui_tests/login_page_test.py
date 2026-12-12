@@ -42,7 +42,7 @@ class TestLoginPage:
             login_page_open.input_password(password0)
         login_page_open.click_submit()
         login_page_open.check_changed_url_login()
-        assert driver.current_url == self.const.WORKSPACE, 'Не прошла авторизация с корректными данными'
+        assert driver.current_url == self.const.MAIN_PAGE, 'Не прошла авторизация с корректными данными'
 
     @allure.title("L.5 Авторизация с некорректным паролем")
     def test_login_wrong_password(self, login_page_open):
@@ -54,30 +54,31 @@ class TestLoginPage:
         element = login_page_open.check_wrong_password_message()
         with allure.step(f'Проверить текст сообщения: "{self.message.WRONG_PASSWORD_MSG}"'):
             assert element.text == self.message.WRONG_PASSWORD_MSG, f'Нет сообщения: "{self.message.WRONG_PASSWORD_MSG}"'
-        with allure.step(f'Проверить цвет шрифта сообщения: "{self.message.WRONG_PASSWORD_MSG}"'):
+        with allure.step(f'Проверить цвет сообщения: "{self.message.WRONG_PASSWORD_MSG}"'):
             assert element.value_of_css_property('color') == self.login.WRONG_PASSWORD_CSS['color'], \
                 f'Цвет сообщения {self.message.WRONG_PASSWORD_MSG} не соответствует макету'
         with allure.step(f'Проверить размер шрифта сообщения: "{self.message.WRONG_PASSWORD_MSG}"'):
             assert element.value_of_css_property('font-size') == self.login.WRONG_PASSWORD_CSS['font-size'], \
                 'Размер шрифта сообщения о неверном пароле не соответствует макету'
-        with allure.step(f'Проверить шрифт сообщения: "{self.message.WRONG_PASSWORD_MSG}"'):
-            assert element.value_of_css_property('font-family') == self.login.WRONG_PASSWORD_CSS['font-family'], \
-                'Шрифт сообщения о неверном пароле не соответствует макету'
+        with allure.step(f'Проверить насыщенность шрифта сообщения: "{self.message.WRONG_PASSWORD_MSG}"'):
+            assert element.value_of_css_property('font-weight') == self.login.WRONG_PASSWORD_CSS['font-weight'], \
+                'Насыщенность шрифта сообщения о неверном пароле не соответствует макету'
 
     @allure.title(f"L.6 Окно авторизации сообщение '{message.FORGOT_PASSWORD_MSG}'")
     def test_login_message_forgot_password(self, login_page_open):
         element = login_page_open.check_forgot_password_message()
         with allure.step(f'Проверить текст сообщения: "{self.message.FORGOT_PASSWORD_MSG}"'):
-            assert element, f'Нет сообщения: "{self.message.FORGOT_PASSWORD_MSG}"'
+            assert element.text == self.message.FORGOT_PASSWORD_MSG, \
+                f'Нет сообщения: "{self.message.FORGOT_PASSWORD_MSG}"'
         with allure.step(f'Проверить цвет шрифта сообщения: "{self.message.FORGOT_PASSWORD_MSG}"'):
             assert element.value_of_css_property('color') == self.login.FORGOT_PASSWORD_CSS['color'], \
-                'Цвет шрифта сообщения о неверном пароле не соответствует макету'
+                'Цвет шрифта сообщения не соответствует макету'
         with allure.step(f'Проверить размер шрифта сообщения: "{self.message.FORGOT_PASSWORD_MSG}"'):
             assert element.value_of_css_property('font-size') == self.login.FORGOT_PASSWORD_CSS['font-size'], \
-                'Размер шрифта сообщения о неверном пароле не соответствует макету'
-        with allure.step(f'Проверить шрифт сообщения: "{self.message.FORGOT_PASSWORD_MSG}"'):
-            assert element.value_of_css_property('font-family') == self.login.FORGOT_PASSWORD_CSS['font-family'], \
-                'Шрифт сообщения о неверном пароле не соответствует макету'
+                'Размер шрифта сообщения не соответствует макету'
+        with allure.step(f'Проверить насыщенность шрифта сообщения: "{self.message.FORGOT_PASSWORD_MSG}"'):
+            assert element.value_of_css_property('font-weight') == self.login.FORGOT_PASSWORD_CSS['font-weight'], \
+                'Насыщенность шрифта сообщения не соответствует макету'
 
     @allure.title("L.7 Авторизация с некорректным емайл")
     def test_login_not_auth_email(self, login_page_open):
@@ -98,14 +99,15 @@ class TestLoginPage:
             login_page_open.input_password(password0)
         assert login_page_open.button_login_not_active(), 'Нет проверки на заполнение обязательного поля емайл'
 
-    @allure.title("L.8 Авторизация с пустым паролем")
+    @allure.title("L.9 Авторизация с пустым паролем")
     def test_login_without_password(self, login_page_open):
         with allure.step('Ввести в поле емайл корректные данные'):
             login_page_open.input_email(email_auth)
-        login_page_open.input_password('')
+        with allure.step('Оставить поле пароль пустым'):
+            login_page_open.input_password('')
         assert login_page_open.button_login_not_active(), 'Нет проверки на заполнение обязательного поля пароль'
 
-    @allure.title("L.9 Авторизация с логином заглавными буквами")
+    @allure.title("L.10 Авторизация с логином заглавными буквами")
     def test_login_caps(self, login_page_open, driver):
         with allure.step('Ввести в поле емайл корректные данные заглавными'):
             login_page_open.input_email(email_auth.upper())
@@ -113,4 +115,21 @@ class TestLoginPage:
             login_page_open.input_password(password0)
         login_page_open.click_submit()
         login_page_open.check_changed_url_login()
-        assert driver.current_url == self.const.WORKSPACE, 'Не прошла авторизация с заглавными буквами'
+        assert driver.current_url == self.const.MAIN_PAGE, 'Не прошла авторизация с заглавными буквами'
+
+    @allure.title("L.11 Проверка кнопки показа/скрытия пароля")
+    def test_password_visibility_toggle(self, login_page_open):
+        with allure.step('Ввести в поле пароль корректные данные'):
+            login_page_open.input_password(password0)
+        with allure.step('Нажать иконку показа пароля'):
+            login_page_open.click_password_toggle()
+        with allure.step('Проверить, что пароль отображается открытым текстом'):
+            assert login_page_open.get_password_field().get_attribute('type') == 'text', \
+                'Пароль не переключился в видимый режим после нажатия на иконку'
+        with allure.step('Проверить смену подсказки иконки на "Скрыть пароль"'):
+            assert login_page_open.get_password_toggle_label() == 'Скрыть пароль', \
+                'Подсказка иконки не сменилась на "Скрыть пароль"'
+        with allure.step('Скрыть пароль повторным нажатием на иконку'):
+            login_page_open.click_password_toggle()
+            assert login_page_open.get_password_field().get_attribute('type') == 'password', \
+                'Пароль не переключился в скрытый режим после повторного нажатия на иконку'

@@ -1,6 +1,9 @@
 import allure
 import pytest
 from selenium.common import TimeoutException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 from data import email_auth, password0
 from pages.footer import FooterPage
 from pages.header import HeaderPage
@@ -10,6 +13,10 @@ from pages.password_recovery_page import PasswordRecoveryPage
 from pages.signup_page import SignUpPage
 from pages.workspace_page import WorkspacePage
 from tests.constant import Links
+
+# Кнопка 'OK' в диалоге cookie нового фронта (app.pulsewave.ru)
+COOKIES_OK_BUTTON = (By.CSS_SELECTOR, '[data-slot="alert-dialog-footer"] button')
+COOKIES_DIALOG = (By.CSS_SELECTOR, '[data-slot="alert-dialog-content"]')
 
 
 @pytest.fixture()
@@ -28,6 +35,15 @@ def auth_user(driver):
 
 @allure.step('Согласиться с использованием файлов cookies, если высветилось окно')
 def accept_all_cookies(driver):
+    # Новый фронт: диалог cookie с кнопкой 'OK'
+    try:
+        WebDriverWait(driver, 3).until(EC.element_to_be_clickable(COOKIES_OK_BUTTON)).click()
+        # Дождаться закрытия диалога: пока он анимируется, оверлей перекрывает поля формы
+        WebDriverWait(driver, 5).until(EC.invisibility_of_element_located(COOKIES_DIALOG))
+        return
+    except TimeoutException:
+        pass
+    # Старый фронт: кнопка 'Принимаю все'
     page = FooterPage(driver)
     try:
         page.get_allow_all_cookies().click()

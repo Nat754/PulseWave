@@ -41,7 +41,7 @@ class Messages:
     PASSWORDS_NOT_EQUAL_MSG = 'Пароли не совпадают. Повторите попытку, пожалуйста'
     EMAIL_WAS_SEND = 'На Ваш электронный адрес'
     GO_TO_EMAIL = ('выслана ссылка для восстановления пароля. '
-                   'Пожалуйста, пройдите по ней и создайте новый пароль для учетной записи.')
+                   'Пожалуйста, пройдите по ней и создайте новый пароль для учётной записи.')
     EXISTING_EMAIL = 'Данный электронный адрес уже зарегистрирован'
     NON_EXISTENT_EMAIL = 'Данный электронный адрес не найден'
     EXIT_CONFIRM_MSG = 'Вы уверены, что хотите выйти из учётной записи?\nВы будете перенаправлены на Главный экран'
@@ -72,45 +72,66 @@ class FooterConstant:
                     'пользоваться сайтом, вы соглашаетесь с использованием cookie-файлов. Вы '
                     'можете запретить их в настройках браузера.')
     COOKIES_BUTTON = 'OK'
+    # Значения замерены на лендинге (pulsewave.ru)
     CHECK_TEXT = [
         ('font-size', '16px', 'размера шрифта'),
         ('color', 'rgba(16, 16, 18, 1)', 'цвета шрифта'),
         ('font-family', 'Mulish, sans-serif', 'шрифта')
     ]
+    # Значения замерены на новом фронте (app.pulsewave.ru); сверить с макетами Figma
+    CHECK_TEXT_APP = [
+        ('font-size', '14px', 'размера шрифта'),
+        ('color', 'oklch(0.556 0 0)', 'цвета шрифта'),
+        ('font-weight', '400', 'насыщенности шрифта')
+    ]
     FOOTER_LIST = ['Пользовательское соглашение', 'Политика конфиденциальности', 'info@pulsewave.ru', f'©PulseWave, 2023-{YEAR_COOPERATION}']
+    # Новый фронт: копирайт отличается — с пробелом после © и длинным тире
+    FOOTER_LIST_APP = ['Пользовательское соглашение', 'Политика конфиденциальности', 'info@pulsewave.ru', f'© PulseWave, 2023–{YEAR_COOPERATION}']
 
 
 class HeaderConstant:
     TEXT_LOGIN = 'Войти'
     TEXT_SIGNUP = 'Регистрация'
+    # Значения замерены на старом фронте
     CHECK_BUTTON = [
         ('font-size', '18px', 'размера шрифта'),
         ('color', 'rgba(66, 66, 66, 1)', 'цвета шрифта'),
         ('font-family', 'Mulish, sans-serif', 'шрифта'),
         ('background-color', 'rgba(252, 224, 88, 1)', 'цвета')
     ]
+    # Значения замерены на новом фронте (app.pulsewave.ru); сверить с макетами Figma.
+    # Фон таба зависит от состояния (активный/неактивный), проверяется отдельно в H.9
+    CHECK_BUTTON_APP = [
+        ('font-size', '14px', 'размера шрифта'),
+        ('color', 'oklch(0.145 0 0)', 'цвета шрифта'),
+        ('font-weight', '500', 'насыщенности шрифта')
+    ]
+    # Новый фронт: активный таб подсвечен белым фоном, неактивный — прозрачный
+    TAB_ACTIVE_BG = 'oklch(1 0 0)'
+    TAB_INACTIVE_BG = 'rgba(0, 0, 0, 0)'
 
 
 class LoginConstant:
     LOGIN_PAGE_TITLE = 'Вход'
     TEXT_LOGIN = 'Войти'
 
+    # Значения замерены на новом фронте (app.pulsewave.ru); сверить с макетами Figma
     CHECK_TITLE = [
-        ("font-size", '18px', 'размера шрифта'),
-        ("color", 'rgba(66, 66, 66, 1)', 'цвета шрифта'),
-        ("font-family", 'Mulish, sans-serif', 'шрифта')
+        ("font-size", '16px', 'размера шрифта'),
+        ("color", 'oklch(0.145 0 0)', 'цвета шрифта'),
+        ("font-weight", '600', 'насыщенности шрифта')
     ]
 
     WRONG_PASSWORD_CSS = {
-        'color': 'rgba(183, 183, 183, 1)',
-        'font-size': '12px',
-        'font-family': 'Mulish, sans-serif'
+        'color': 'rgba(230, 0, 0, 1)',
+        'font-size': '13px',
+        'font-weight': '400'
     }
 
     FORGOT_PASSWORD_CSS = {
-        'color': 'rgba(66, 66, 66, 1)',
+        'color': 'oklch(0.556 0 0)',
         'font-size': '12px',
-        'font-family': 'Mulish, sans-serif'
+        'font-weight': '400'
     }
 
 
@@ -157,12 +178,18 @@ class LendingConstant:
 
 
 class PasswordRecoveryConstant:
-    RECOVERY_PAGE_TITLE = 'Восстановление пароля'
-    RESUME_BUTTON_TEXT = 'Продолжить'
+    # Новый фронт: заголовок формы — 'Сброс пароля', 'Восстановление пароля' — состояние после отправки письма
+    RECOVERY_PAGE_TITLE = 'Сброс пароля'
+    SENT_PAGE_TITLE = 'Восстановление пароля'
+    CONFIRM_PAGE_TITLE = 'Новый пароль'
+    # Новый фронт: кнопка отправки ссылки (на старом фронте — 'Продолжить')
+    RESUME_BUTTON_TEXT = 'Отправить ссылку'
+    SAVE_PASSWORD_BUTTON_TEXT = 'Сохранить пароль'
+    # Значения замерены на новом фронте (app.pulsewave.ru); сверить с макетами Figma
     CHECK_TITLE = [
-        ("font-size", '18px', 'размера шрифта'),
-        ("color", 'rgba(66, 66, 66, 1)', 'цвета шрифта'),
-        ("font-family", 'Mulish, sans-serif', 'шрифта')
+        ("font-size", '16px', 'размера шрифта'),
+        ("color", 'oklch(0.145 0 0)', 'цвета шрифта'),
+        ("font-weight", '600', 'насыщенности шрифта')
     ]
 
 

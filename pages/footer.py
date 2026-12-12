@@ -9,6 +9,11 @@ class FooterPage(BasePage):
     locator = FooterLocators()
     link = Links
 
+    def is_app_page(self):
+        """Новый фронт (приложение app.pulsewave.ru): свой футер и попап cookie,
+        в отличие от лендинга pulsewave.ru"""
+        return 'app.' in self.driver.current_url
+
     @allure.step(f"Проверка видимости ссылки '{footer.LICENSE_LINK}' в футере")
     def get_footer_license(self):
         return self.element_is_visible(self.locator.LICENSE)
@@ -19,44 +24,54 @@ class FooterPage(BasePage):
 
     @allure.step(f"Получить элемент '{footer.EMAIL_TEXT}' в футере")
     def get_footer_email(self):
-        element = self.locator.EMAIL
-        self.element_is_present(element)
-        return self.element_is_visible(element)
+        if self.is_app_page():
+            return self.element_is_visible(self.locator.EMAIL_APP)
+        return self.element_is_visible(self.locator.EMAIL)
 
     @allure.step(f"Проверка ссылки для открытия почтового приложения у элемента '{footer.EMAIL_TEXT_HOVER}' в футере")
     def get_footer_email_hover(self):
-        element = self.locator.EMAIL_HOVER
-        self.element_is_present(element)
-        return self.element_is_visible(element)
+        return self.element_is_visible(self.locator.EMAIL_HOVER)
 
     @allure.step(f"Получить элемент '{footer.TEXT_COOPERATION}' в футере")
     def get_footer_cooperation(self):
+        if self.is_app_page():
+            return self.element_is_visible(self.locator.COOPERATION_APP)
         return self.element_is_visible(self.locator.COOPERATION)
 
     @allure.step(f"Получить кнопку '{footer.COOKIES_BUTTON}' "
-                 f"в сообщении о принятии файлов cookie на Главной странице")
+                 f"в сообщении о принятии файлов cookie")
     def get_allow_all_cookies(self):
-        button_ok = self.element_is_visible(self.locator.ALLOW_ALL_COOKIES)
-        return button_ok
+        if self.is_app_page():
+            return self.element_is_visible(self.locator.ALLOW_ALL_COOKIES_APP)
+        return self.element_is_visible(self.locator.ALLOW_ALL_COOKIES)
 
-    @allure.step("Получить сообщение о принятии файлов cookie на Главной странице")
+    @allure.step("Получить сообщение о принятии файлов cookie")
     def get_cookies_text(self):
+        if self.is_app_page():
+            return self.element_is_visible(self.locator.COOKIES_TEXT_APP)
         return self.element_is_visible(self.locator.COOKIES_TEXT)
 
-    @allure.step("Получить сообщение о принятии файлов cookie на Главной странице")
+    @allure.step("Проверить закрытие сообщения о принятии файлов cookie")
     def check_cookies_text(self):
+        if self.is_app_page():
+            return self.element_is_not_visible(self.locator.COOKIES_TEXT_APP)
         return self.element_is_not_visible(self.locator.COOKIES_TEXT)
 
-    @allure.step("Проверка перехода по ссылке для просмотра информации о файлах cookie на Главной странице")
+    @allure.step("Проверка перехода по ссылке для просмотра информации о файлах cookie")
     def get_cookies_link(self):
         return self.element_is_visible(self.locator.COOKIES_LINK).click()
 
-    @allure.step(f"Получить элемент LinkedIn в футере")
+    @allure.step("Получить значок LinkedIn в футере")
     def get_footer_linkedin(self):
-        element = self.locator.LINKEDIN_BUTTON
-        self.element_is_present(element)
-        return element
+        return self.element_is_visible(self.locator.LINKEDIN_BUTTON)
 
-    @allure.step(f"Получить список элементов в футере")
+    @allure.step("Проверить кликабельность значка LinkedIn в футере")
+    def linkedin_is_clickable(self):
+        return self.element_is_clickable(self.locator.LINKEDIN_BUTTON)
+
+    @allure.step("Получить список текстов элементов в футере")
     def get_footer_list(self):
-        return self.elements_are_visible(self.locator.FOOTER)
+        if self.is_app_page():
+            items = self.elements_are_visible(self.locator.FOOTER_ITEMS_APP)
+            return [item.text for item in items if item.text.strip()]
+        return [item.text for item in self.elements_are_visible(self.locator.FOOTER)]

@@ -105,6 +105,20 @@ class BasePage:
         Wait(self.driver, self.timeout).until(self.action_move_to_element(element))  # Move to the element
         return element.value_of_css_property(css_property)
 
+    @allure.step('Проверка, что элемент не перекрыт другими элементами')
+    def element_is_not_covered(self, element):
+        """
+        Проверяет, что элемент (или его потомок) является верхним в точке своего центра,
+        т.е. не перекрыт другим элементом (проблемы z-index / порядка в DOM).
+        Если элемент перекрыт, реальный клик по нему уйдёт другому элементу.
+        """
+        return self.driver.execute_script("""
+            const el = arguments[0];
+            const rect = el.getBoundingClientRect();
+            const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+            return top === el || el.contains(top);
+        """, element)
+
     @allure.step('Проверка смены url')
     def wait_changed_url(self, url):
         """Проверка смены url"""
