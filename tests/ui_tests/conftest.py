@@ -23,7 +23,8 @@ COOKIES_DIALOG = (By.CSS_SELECTOR, '[data-slot="alert-dialog-content"]')
 def auth_user(driver):
     page_auth_user = LoginPage(driver)
     driver.get(Links.LOGIN_PAGE)
-    page_auth_user.get_allow_all_cookies().click()
+    # Новый фронт: диалог cookie закрывается с анимацией — дождаться скрытия, иначе поля некликабельны
+    accept_all_cookies(driver)
     page_auth_user.input_email(email_auth)
     page_auth_user.input_password(password0)
     page_auth_user.click_submit()

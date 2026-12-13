@@ -2,7 +2,6 @@ from selenium.webdriver import Keys
 from selenium.webdriver.support.ui import WebDriverWait as Wait
 import allure
 from api_testing.api_base import ApiBase
-from data import password0
 from locators.signup_locators import SignUpLocators
 from pages.general_page import GeneralPage
 from tests.constant import SignUpConstants, Messages, Links

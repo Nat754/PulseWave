@@ -13,7 +13,8 @@ class Links:
     LOGIN_PAGE = f'{MAIN_PAGE}auth/login'
     SIGNUP_PAGE = f'{MAIN_PAGE}auth/signup'
     TERMS = f'{START_PAGE}terms/'
-    WORKSPACE = f'{MAIN_PAGE}workspaces'
+    # Новый фронт: рабочее пространство открывается по корневому URL приложения
+    WORKSPACE = MAIN_PAGE
     PRIVACY = f'{START_PAGE}privacy/'
     PASSWORD_RECOVERY = f'{MAIN_PAGE}auth/password/reset'
     MAIL_URL = 'https://mail.ru/'
@@ -48,8 +49,11 @@ class Messages:
     # Новый фронт: на уже зарегистрированный емайл возвращается общая ошибка
     EXISTING_EMAIL = 'Неизвестная ошибка. Повторите попытку позже'
     NON_EXISTENT_EMAIL = 'Данный электронный адрес не найден'
-    EXIT_CONFIRM_MSG = 'Вы уверены, что хотите выйти из учётной записи?\nВы будете перенаправлены на Главный экран'
-    TO_MAIN_TEXT = 'На главную'
+    # Новый фронт: диалог подтверждения выхода из аккаунта
+    EXIT_CONFIRM_TITLE = 'Выйти из аккаунта?'
+    EXIT_CONFIRM_DESC = 'Текущая сессия будет завершена. Для входа потребуется снова указать пароль.'
+    # Новый фронт: ссылка возврата к пространствам на странице настроек называется 'Рабочие пространства'
+    TO_MAIN_TEXT = 'Рабочие пространства'
     TITLE_ERROR = 'Ошибка'
     OLD_LINK = 'Эта ссылка устарела.\nВы будете перенаправлены на страницу авторизации.'
     RESEND_MSG = 'Повторную отправку можно сделать не чаще раза в сутки'
@@ -141,10 +145,17 @@ class LoginConstant:
 
 class WorkspaceConstant:
     WORKSPACE_TITLE = 'Рабочие пространства'
-    MAIN_WORKSPACE_TITLE = 'Ваши рабочие пространства'
+    # Новый фронт: заголовок страницы во вкладке браузера
+    WORKSPACE_PAGE_TITLE = 'Рабочие пространства — PulseWave'
+    # Новый фронт: главный заголовок — 'Рабочие пространства' (ранее 'Ваши рабочие пространства')
+    MAIN_WORKSPACE_TITLE = 'Рабочие пространства'
     READ_ALL_BUTTON_TEXT = 'Отметить все как прочитанные'
-    TOGGLE_COLOR = ['rgba(252, 224, 88, 1)', 'rgba(251, 223, 89, 1)']
-    NO_NOTIFICATIONS = 'Нет уведомлений'
+    NOTIFICATIONS_TITLE = 'Уведомления'
+    UNREAD_LABEL = 'Непрочитанные'
+    # Новый фронт: фон переключателя 'Непрочитанные' (включён/выключен)
+    TOGGLE_COLOR = ['oklch(0.905 0.182 98.111)', 'oklch(0.922 0 0)']
+    # Новый фронт: пустое состояние списка непрочитанных уведомлений
+    NO_NOTIFICATIONS = 'Нет непрочитанных уведомлений'
 
 
 class MainConstant:
