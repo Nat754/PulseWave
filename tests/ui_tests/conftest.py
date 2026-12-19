@@ -1,10 +1,13 @@
 import allure
 import pytest
+import requests
 from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
-from data import email_auth, password0
+from api_testing.api_base import ApiBase
+from data import email1, email_auth, password0
+from pages.board_page import BoardPage
 from pages.footer import FooterPage
 from pages.header import HeaderPage
 from pages.lending_page import LendingPage
@@ -53,6 +56,14 @@ def accept_all_cookies(driver):
 
 
 @pytest.fixture()
+@allure.step("Открыть доску со страницы рабочих пространств")
+def board_open(auth_user, driver):
+    page = BoardPage(driver)
+    page.open_first_board()
+    return page
+
+
+@pytest.fixture()
 def footer_open(driver, url):
     with allure.step(f"Открыть страницу '{url}'"):
         page = FooterPage(driver)
@@ -77,6 +88,21 @@ def signup_page_open(driver):
     driver.get(Links.SIGNUP_PAGE)
     accept_all_cookies(driver)
     return page
+
+
+@pytest.fixture()
+def signup_user_cleanup():
+    """Гарантирует удаление зарегистрированного пользователя после теста, даже если
+    тест упал до шага удаления через UI. Иначе недозавершённая очистка оставляет
+    аккаунт, и следующий прогон регистрации падает на уже зарегистрированном email."""
+    yield
+    try:
+        auth = ApiBase.create_tokens(email1, password0)
+        requests.delete(f'{Links.BASE_URL}accounts/me/',
+                        headers={'accept': 'application/json', 'Authorization': auth},
+                        json={"current_password": password0})
+    except Exception:
+        pass
 
 
 @pytest.fixture()

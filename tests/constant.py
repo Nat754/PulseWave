@@ -158,6 +158,16 @@ class WorkspaceConstant:
     NO_NOTIFICATIONS = 'Нет непрочитанных уведомлений'
 
 
+class BoardConstant:
+    # Страница доски и задачи (новый фронт app.pulsewave.ru)
+
+    # Префикс названия тестовой задачи; уникальность обеспечивается меткой времени
+    TASK_NAME_PREFIX = 'Автотест задача'
+    # Текст диалога подтверждения удаления задачи
+    DELETE_DIALOG_TITLE = 'Удалить задачу?'
+    DELETE_DIALOG_DESC_TEMPLATE = 'Задача «{name}» будет удалена без возможности восстановления.'
+
+
 class MainConstant:
     MAIN_PAGE_TITLE = 'PulseWave'
     TEXT_SIGNUP = 'Зарегистрироваться'

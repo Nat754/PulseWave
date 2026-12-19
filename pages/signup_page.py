@@ -122,6 +122,10 @@ class SignUpPage(GeneralPage):
     def click_button_settings(self):
         return self.element_is_clickable(self.locator.ACCOUNT_MENU).click()
 
+    @allure.step("Перейти на вкладку 'Безопасность'")
+    def click_security_tab(self):
+        return self.element_is_clickable(self.locator.SECURITY_TAB).click()
+
     @allure.step("Нажать ссылку 'Удалить профиль'")
     def click_delete_profile(self):
         return self.element_is_clickable(self.locator.DELETE_PROFILE_BUTTON).click()

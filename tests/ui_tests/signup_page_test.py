@@ -14,7 +14,7 @@ class TestSignupPage:
 
 
     @allure.title("S.1 Регистрация с корректными email и паролем и с согласием на подписку")
-    def test_signup_with_correct_data_and_agree(self, signup_page_open, driver):
+    def test_signup_with_correct_data_and_agree(self, signup_page_open, driver, signup_user_cleanup):
         with allure.step('Заполнить поле email корректными данными'):
             signup_page_open.put_data_to_email_field(email1)
         with allure.step('Заполнить поле пароль сильным паролем'):
@@ -42,6 +42,8 @@ class TestSignupPage:
         with allure.step('Открыть меню учётной записи и перейти в настройки'):
             signup_page_open.click_button_avatar()
             signup_page_open.click_button_settings()
+        with allure.step('Перейти на вкладку "Безопасность"'):
+            signup_page_open.click_security_tab()
         with allure.step('Нажать кнопку "Удалить профиль"'):
             signup_page_open.click_delete_profile()
         with allure.step('Ввести текущий пароль для подтверждения удаления'):
@@ -134,7 +136,7 @@ class TestSignupPage:
                 'Кнопка регистрации активна при некорректном email'
 
     @allure.title("S.8 Регистрация с корректными email и паролем без согласия на подписку")
-    def test_signup_with_correct_email_and_password(self, signup_page_open, driver):
+    def test_signup_with_correct_email_and_password(self, signup_page_open, driver, signup_user_cleanup):
         with allure.step('Заполнить поле email корректными данными'):
             signup_page_open.put_data_to_email_field(email1)
         with allure.step('Заполнить поле пароль сильным паролем'):
@@ -160,6 +162,8 @@ class TestSignupPage:
         with allure.step('Открыть меню учётной записи и перейти в настройки'):
             signup_page_open.click_button_avatar()
             signup_page_open.click_button_settings()
+        with allure.step('Перейти на вкладку "Безопасность"'):
+            signup_page_open.click_security_tab()
         with allure.step('Нажать кнопку "Удалить профиль"'):
             signup_page_open.click_delete_profile()
         with allure.step('Ввести текущий пароль для подтверждения удаления'):

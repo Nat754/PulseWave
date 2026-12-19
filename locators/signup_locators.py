@@ -34,5 +34,5 @@ class SignUpLocators:
 
     # Настройки профиля: удаление
     SECURITY_TAB = (By.XPATH, '//button[contains(., "Безопасность")]')
-    DELETE_PROFILE_BUTTON = (By.CSS_SELECTOR, 'body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > aside:nth-child(1) > div:nth-child(2) > div:nth-child(1) > nav:nth-child(1) > div:nth-child(3) > button:nth-child(1)')
+    DELETE_PROFILE_BUTTON = (By.XPATH, '//button[contains(normalize-space(.), "Удалить профиль")]')
     DELETE_PROFILE_INPUT = (By.ID, 'delete-profile-confirm')
