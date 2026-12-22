@@ -1,6 +1,7 @@
 from tests.constant import TestData
 import pytest
 import requests
+import time
 import allure
 from faker import Faker
 from data import email1, password0, email2, password3, password1, password2, email_auth, password_auth_email
@@ -123,7 +124,7 @@ class TestAPI(ApiBase):
         auth, workspace_id, invite_user_id = self.get_auth_workspace_id_and_invite_user_id()
         url = f'{self.link.BASE_URL}workspaces/{workspace_id}/'
         response = requests.delete(url, headers={'accept': 'application/json', 'Authorization': auth})
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
     @allure.title("A.14 POST Создать доску без указания РП")
     def test_post_api_board_create(self):
@@ -177,7 +178,7 @@ class TestAPI(ApiBase):
         url = f'{self.link.BASE_URL}accounts/change_email/'
         response = requests.post(url, headers={'accept': 'application/json', 'Authorization': auth},
                                  json=self.constant.NEW_EMAIL)
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
     @allure.title("A.21 POST Подтверждение смены почты пользователя. Токен из ссылки auth/change_email/{token}.")
     def test_post_auth_change_email_confirm(self):
@@ -186,14 +187,14 @@ class TestAPI(ApiBase):
         token_email = self.get_token_on_email(email2, password2, 'token=')
         response = requests.post(url, headers={'accept': 'application/json', 'Authorization': auth},
                                  json={"token": token_email, "email": email2, "password": password0})
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
     @allure.title("A.22 POST Сброс пароля")
     def test_post_auth_users_reset_password(self):
         url = f'{self.link.BASE_URL}accounts/reset_password/'
         response = requests.post(url, headers={'accept': 'application/json'},
                                  json={"email": email2})
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
     @allure.title("A.23 POST Подтверждение сброса пароля. Когда пользователь переходит по ссылке \
     auth/password/reset/confirm/{uid}/{token}")
@@ -202,7 +203,7 @@ class TestAPI(ApiBase):
         tokens = self.get_tokens_on_email(email2, password2, 'confirm/')
         response = requests.post(url, headers={'accept': 'application/json'},
                                  json=tokens | {"new_password": password3, "re_new_password": password3})
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
     @allure.title("A.24 POST Установить новый пароль. Используется в личном кабинете после авторизации.")
     def test_post_auth_users_set_password(self):
@@ -216,7 +217,7 @@ class TestAPI(ApiBase):
         response = requests.post(url, headers={'accept': 'application/json', 'Authorization': auth},
                                  json=test_data1)
         print(response.text)
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
         url_auth = f'{self.link.BASE_URL}accounts/me/'
         response1 = requests.get(url_auth, headers={'accept': 'application/json', 'Authorization': auth})
@@ -230,7 +231,7 @@ class TestAPI(ApiBase):
         }
         response = requests.post(url, headers={'accept': 'application/json', 'Authorization': auth_2},
                                  json=test_data2)
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
         response2 = requests.get(url_auth, headers={'accept': 'application/json', 'Authorization': auth_2})
         Assertions.assert_status_code(response2, self.code.STATUS_OK)
@@ -243,7 +244,7 @@ class TestAPI(ApiBase):
         url = f'{self.link.BASE_URL}accounts/me/'
         response = requests.delete(url, headers={'accept': 'application/json', 'Authorization': auth},
                                    json={"current_password": password3})
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
     @allure.title("A.26 POST Регистрация пользователя без электронной почты")
     def test_post_create_user_no_email(self):
@@ -279,7 +280,7 @@ class TestAPI(ApiBase):
         url = f'{self.link.BASE_URL}accounts/me/'
         response = requests.delete(url, headers={'accept': 'application/json', 'Authorization': auth},
                                    json={"current_password": password0})
-        Assertions.assert_status_code(response, self.code.STATUS_CREATE)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
 
     @pytest.mark.parametrize('password', test_data.WEAK_PASSWORD)
     @allure.title("A.30 POST Создать пользователя с некорректными данными")
@@ -292,3 +293,153 @@ class TestAPI(ApiBase):
             "re_password": password
         })
         Assertions.assert_status_code(response, self.code.STATUS_400)
+
+
+@allure.epic("Тестирование API")
+@pytest.mark.regress
+class TestWorkspaceNames(ApiBase):
+    """Валидация названия рабочего пространства: создание, переименование,
+    ограничения по символам и количеству символов, удаление.
+    Используется зарегистрированный пользователь tester_pulsewave@mail.ru."""
+
+    link = Links
+    code = StatusCode
+    constant = ApiConstant
+
+    def get_workspace_headers(self):
+        with allure.step('Получить access токен пользователя'):
+            auth = self.create_tokens(email_auth, password0)
+        return {'accept': 'application/json', 'Authorization': auth}
+
+    def create_workspace(self, name):
+        with allure.step(f'Создать рабочее пространство с названием "{name}"'):
+            url = f'{self.link.BASE_URL}workspaces/'
+            return requests.post(url, headers=self.get_workspace_headers(), json={"name": name})
+
+    def rename_workspace(self, workspace_id, name):
+        with allure.step(f'Переименовать рабочее пространство в "{name}"'):
+            url = f'{self.link.BASE_URL}workspaces/{workspace_id}/'
+            return requests.patch(url, headers=self.get_workspace_headers(), json={"name": name})
+
+    def delete_workspace(self, workspace_id):
+        url = f'{self.link.BASE_URL}workspaces/{workspace_id}/'
+        return requests.delete(url, headers=self.get_workspace_headers())
+
+    @staticmethod
+    def unique_workspace_name():
+        """Уникальное название тестового рабочего пространства."""
+        return f'{ApiConstant.WORKSPACE_TEST_NAME_PREFIX} {int(time.time())}'
+
+    @allure.title("A.31 POST Создать рабочее пространство с корректным названием")
+    def test_post_workspace_valid_name(self):
+        name = self.unique_workspace_name()
+        response = self.create_workspace(name)
+        Assertions.assert_status_code(response, self.code.STATUS_201)
+        with allure.step('Проверить название созданного рабочего пространства'):
+            assert response.json()['name'] == name, f'ОР: {name}, ФР: {response.json()["name"]}'
+        self.delete_workspace(response.json()['id'])
+
+    @allure.title("A.32 POST Создать рабочее пространство с пустым названием")
+    def test_post_workspace_empty_name(self):
+        response = self.create_workspace('')
+        Assertions.assert_status_code(response, self.code.STATUS_400)
+        with allure.step('Проверить сообщение об ошибке'):
+            expected = [self.constant.WORKSPACE_EMPTY_NAME_ERROR]
+            assert response.json()['name'] == expected, \
+                f'ОР: {expected}, ФР: {response.json()["name"]}'
+
+    @allure.title("A.33 POST Создать рабочее пространство с названием из пробелов")
+    def test_post_workspace_spaces_name(self):
+        response = self.create_workspace('   ')
+        Assertions.assert_status_code(response, self.code.STATUS_400)
+        with allure.step('Проверить сообщение об ошибке'):
+            expected = [self.constant.WORKSPACE_EMPTY_NAME_ERROR]
+            assert response.json()['name'] == expected, \
+                f'ОР: {expected}, ФР: {response.json()["name"]}'
+
+    @allure.title(f"A.34 POST Создать рабочее пространство с названием более "
+                  f"{constant.WORKSPACE_NAME_MAX_LENGTH} символов")
+    def test_post_workspace_max_length_name(self):
+        response = self.create_workspace('А' * (self.constant.WORKSPACE_NAME_MAX_LENGTH + 1))
+        Assertions.assert_status_code(response, self.code.STATUS_400)
+        with allure.step('Проверить сообщение об ограничении по количеству символов'):
+            expected = [self.constant.WORKSPACE_MAX_LENGTH_ERROR]
+            assert response.json()['name'] == expected, \
+                f'ОР: {expected}, ФР: {response.json()["name"]}'
+
+    @allure.title(f"A.35 POST Создать рабочее пространство с названием ровно "
+                  f"{constant.WORKSPACE_NAME_MAX_LENGTH} символов")
+    def test_post_workspace_exact_max_length_name(self):
+        name = 'А' * self.constant.WORKSPACE_NAME_MAX_LENGTH
+        response = self.create_workspace(name)
+        Assertions.assert_status_code(response, self.code.STATUS_201)
+        with allure.step('Проверить название созданного рабочего пространства'):
+            assert response.json()['name'] == name, 'Название рабочего пространство сохранено не полностью'
+        self.delete_workspace(response.json()['id'])
+
+    @allure.title("A.36 POST Создать рабочее пространство со спецсимволами и эмодзи в названии")
+    def test_post_workspace_special_chars_name(self):
+        name = f'{self.unique_workspace_name()} 🚀!@№;%,.'
+        response = self.create_workspace(name)
+        Assertions.assert_status_code(response, self.code.STATUS_201)
+        with allure.step('Проверить название созданного рабочего пространства'):
+            assert response.json()['name'] == name, f'ОР: {name}, ФР: {response.json()["name"]}'
+        self.delete_workspace(response.json()['id'])
+
+    @allure.title("A.37 PATCH Переименовать рабочее пространство корректным названием")
+    def test_patch_workspace_valid_name(self):
+        name = self.unique_workspace_name()
+        new_name = f'{name} (изменено)'
+        response = self.create_workspace(name)
+        workspace_id = response.json()['id']
+        try:
+            response = self.rename_workspace(workspace_id, new_name)
+            Assertions.assert_status_code(response, self.code.STATUS_OK)
+            with allure.step('Проверить новое название рабочего пространства'):
+                assert response.json()['name'] == new_name, \
+                    f'ОР: {new_name}, ФР: {response.json()["name"]}'
+        finally:
+            self.delete_workspace(workspace_id)
+
+    @allure.title("A.38 PATCH Переименовать рабочее пространство пустым названием")
+    def test_patch_workspace_empty_name(self):
+        name = self.unique_workspace_name()
+        response = self.create_workspace(name)
+        workspace_id = response.json()['id']
+        try:
+            response = self.rename_workspace(workspace_id, '')
+            Assertions.assert_status_code(response, self.code.STATUS_400)
+            with allure.step('Проверить сообщение об ошибке'):
+                expected = [self.constant.WORKSPACE_EMPTY_NAME_ERROR]
+                assert response.json()['name'] == expected, \
+                    f'ОР: {expected}, ФР: {response.json()["name"]}'
+        finally:
+            self.delete_workspace(workspace_id)
+
+    @allure.title(f"A.39 PATCH Переименовать рабочее пространство в название более "
+                  f"{constant.WORKSPACE_NAME_MAX_LENGTH} символов")
+    def test_patch_workspace_max_length_name(self):
+        name = self.unique_workspace_name()
+        response = self.create_workspace(name)
+        workspace_id = response.json()['id']
+        try:
+            response = self.rename_workspace(workspace_id, 'Б' * (self.constant.WORKSPACE_NAME_MAX_LENGTH + 1))
+            Assertions.assert_status_code(response, self.code.STATUS_400)
+            with allure.step('Проверить сообщение об ограничении по количеству символов'):
+                expected = [self.constant.WORKSPACE_MAX_LENGTH_ERROR]
+                assert response.json()['name'] == expected, \
+                    f'ОР: {expected}, ФР: {response.json()["name"]}'
+        finally:
+            self.delete_workspace(workspace_id)
+
+    @allure.title("A.40 DELETE Удалить рабочее пространство")
+    def test_delete_workspace(self):
+        name = self.unique_workspace_name()
+        response = self.create_workspace(name)
+        workspace_id = response.json()['id']
+        response = self.delete_workspace(workspace_id)
+        Assertions.assert_status_code(response, self.code.STATUS_NO_CONTENT)
+        with allure.step('Проверить, что удалённое рабочее пространство недоступно'):
+            url = f'{self.link.BASE_URL}workspaces/{workspace_id}/'
+            response = requests.get(url, headers=self.get_workspace_headers())
+            Assertions.assert_status_code(response, self.code.STATUS_403)

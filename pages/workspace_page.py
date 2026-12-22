@@ -1,5 +1,7 @@
 from pages.base_page import BasePage
 import allure
+from selenium.common import TimeoutException
+from selenium.webdriver.common.by import By
 from locators.workspace_locators import WorkspaceLocators
 
 
@@ -98,3 +100,100 @@ class WorkspacePage(BasePage):
     @allure.step("Получить названия рабочих пространств на главной")
     def get_workspace_titles(self):
         return self.elements_are_visible(self.locator.WORKSPACE_TITLES)
+
+    # ---------- Создание / переименование / удаление рабочего пространства ----------
+
+    @allure.step("Открыть меню 'Создать' и выбрать 'Создать рабочее пространство'")
+    def open_create_workspace_dialog(self):
+        self.element_is_clickable(self.locator.CREATE_MENU_TRIGGER).click()
+        self.element_is_clickable(self.locator.CREATE_WORKSPACE_MENU_LINK).click()
+        return self.element_is_visible(self.locator.WORKSPACE_NAME_INPUT)
+
+    @allure.step("Получить заголовок диалога рабочего пространства")
+    def get_workspace_dialog_title(self):
+        return self.element_is_visible(self.locator.WORKSPACE_DIALOG_TITLE).text
+
+    @allure.step("Получить описание из диалога рабочего пространства")
+    def get_workspace_dialog_desc(self):
+        return self.element_is_visible(self.locator.WORKSPACE_DIALOG_DESC).text
+
+    @allure.step("Ввести название рабочего пространства")
+    def input_workspace_name(self, name):
+        field = self.element_is_visible(self.locator.WORKSPACE_NAME_INPUT)
+        field.clear()
+        field.send_keys(name)
+        return field
+
+    @allure.step("Проверить активность кнопки отправки формы рабочего пространства")
+    def is_workspace_submit_enabled(self):
+        return self.element_is_present(self.locator.WORKSPACE_FORM_SUBMIT) \
+            .get_attribute('disabled') is None
+
+    @allure.step("Нажать кнопку отправки формы рабочего пространства")
+    def click_workspace_submit(self):
+        self.element_is_clickable(self.locator.WORKSPACE_FORM_SUBMIT).click()
+
+    @allure.step("Дождаться закрытия диалога рабочего пространства")
+    def workspace_dialog_is_closed(self):
+        old_timeout = self.timeout
+        self.timeout = 15
+        try:
+            self.element_is_not_visible(self.locator.WORKSPACE_NAME_INPUT)
+        finally:
+            self.timeout = old_timeout
+
+    @allure.step("Отменить диалог рабочего пространства")
+    def cancel_workspace_dialog(self):
+        self.element_is_clickable(self.locator.WORKSPACE_FORM_CANCEL).click()
+
+    @allure.step("Получить сообщение об ошибке валидации поля названия")
+    def get_workspace_form_error(self):
+        return self.element_is_visible(self.locator.WORKSPACE_FORM_ERROR).text
+
+    @allure.step("Получить карточку рабочего пространства по названию")
+    def get_workspace_card(self, name):
+        return self.element_is_visible(self.locator.workspace_card_by_title(name))
+
+    @allure.step("Проверить присутствие рабочего пространства на странице")
+    def is_workspace_present(self, name):
+        old_timeout = self.timeout
+        self.timeout = 10
+        try:
+            self.elements_are_present(self.locator.workspace_card_by_title(name))
+            return True
+        except TimeoutException:
+            return False
+        finally:
+            self.timeout = old_timeout
+
+    @allure.step("Дождаться исчезновения рабочего пространства со страницы")
+    def workspace_is_deleted(self, name):
+        """Ждём исчезновения карточки рабочего пространства со страницы: карточка
+        исчезает из DOM только после ответа сервера (при удалении кнопка 'Удалить'
+        это время показывает спиннер). В отличие от is_workspace_present, который
+        при наличии карточки возвращает True сразу и не даёт изменению завершиться."""
+        old_timeout = self.timeout
+        self.timeout = 30
+        try:
+            self.element_is_not_visible(self.locator.workspace_card_by_title(name))
+            return True
+        except TimeoutException:
+            return False
+        finally:
+            self.timeout = old_timeout
+
+    @allure.step("Открыть диалог переименования рабочего пространства")
+    def open_rename_workspace_dialog(self, name):
+        card = self.get_workspace_card(name)
+        card.find_element(By.XPATH, self.locator.RENAME_WORKSPACE_BUTTON[1]).click()
+        return self.element_is_visible(self.locator.WORKSPACE_NAME_INPUT)
+
+    @allure.step("Открыть диалог удаления рабочего пространства")
+    def open_delete_workspace_dialog(self, name):
+        card = self.get_workspace_card(name)
+        card.find_element(By.XPATH, self.locator.DELETE_WORKSPACE_BUTTON[1]).click()
+        return self.element_is_visible(self.locator.WORKSPACE_DIALOG_TITLE)
+
+    @allure.step("Подтвердить удаление рабочего пространства")
+    def confirm_delete_workspace(self):
+        self.element_is_clickable(self.locator.DELETE_WORKSPACE_CONFIRM).click()

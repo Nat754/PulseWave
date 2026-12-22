@@ -10,8 +10,9 @@ Faker.seed()
 class StatusCode:
     STATUS_OK = 200
     STATUS_201 = 201
-    STATUS_CREATE = 204
+    STATUS_NO_CONTENT = 204
     STATUS_400 = 400
+    STATUS_403 = 403
     STATUS_404 = 404
 
 
@@ -59,6 +60,12 @@ class ApiConstant:
     WORKSPACE = {
       "name": faker.company()
     }
+
+    # Валидация названия рабочего пространства (POST/PATCH /workspaces/)
+    WORKSPACE_TEST_NAME_PREFIX = 'Автотест РП'
+    WORKSPACE_NAME_MAX_LENGTH = 50
+    WORKSPACE_EMPTY_NAME_ERROR = 'Это поле не может быть пустым.'
+    WORKSPACE_MAX_LENGTH_ERROR = 'Убедитесь, что это значение содержит не более 50 символов.'
 
     NO_DATA = ['Это поле не может быть пустым.']
 

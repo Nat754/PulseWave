@@ -89,8 +89,14 @@ class ApiBase:
         with allure.step('Получить access токен пользователя'):
             url = f'{Links.BASE_URL}auth/jwt/create/'
             response = requests.post(url, json={"email": my_email, "password": my_password})
-            auth = f"JWT {response.json()['access']}"
-            return auth
+            data = response.json()
+            if 'access' not in data:
+                raise RuntimeError(
+                    f'Не удалось получить токен для {my_email}: '
+                    f'{response.status_code} {data}. '
+                    f'Возможно, аккаунт не существует — в полном прогоне его создаёт тест A.2.'
+                )
+            return f"JWT {data['access']}"
 
     def get_auth_user_id(self):
         with allure.step("Получить id авторизованного пользователя"):

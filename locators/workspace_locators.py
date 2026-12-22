@@ -35,3 +35,44 @@ class WorkspaceLocators:
     TO_MAIN_LINK = (By.XPATH, '//a[normalize-space(.)="Рабочие пространства"]')
     # Лоадер (на новом фронте отсутствует — используется фикстурой auth_user)
     LOADER = (By.CSS_SELECTOR, '.loader .icon')
+
+    # ---------- Создание / переименование / удаление рабочего пространства ----------
+
+    # Кнопка 'Создать' в верхнем меню (reka navigation-menu)
+    CREATE_MENU_TRIGGER = (By.XPATH, '//button[normalize-space(.)="Создать"]')
+    # Пункт меню 'Создать рабочее пространство'
+    CREATE_WORKSPACE_MENU_LINK = (By.XPATH,
+                                  '//div[@data-slot="navigation-menu-content"]'
+                                  '//button[contains(., "Создать рабочее пространство")]')
+    # Диалог создания/переименования/удаления рабочего пространства
+    WORKSPACE_DIALOG = (By.CSS_SELECTOR, '[data-slot="dialog-content"]')
+    WORKSPACE_DIALOG_TITLE = (By.CSS_SELECTOR, '[data-slot="dialog-content"] [data-slot="dialog-title"]')
+    # Описание в диалоге удаления
+    WORKSPACE_DIALOG_DESC = (By.XPATH, '//div[@data-slot="dialog-content"]//p')
+    # Поле названия в форме рабочего пространства (id формы — workspace-form)
+    WORKSPACE_NAME_INPUT = (By.ID, 'workspace-form-name')
+    # Кнопка отправки формы ('Создать' / 'Сохранить')
+    WORKSPACE_FORM_SUBMIT = (By.XPATH, '//form[@id="workspace-form"]//button[@data-slot="button"]')
+    # Кнопка 'Отмена' в форме рабочего пространства
+    WORKSPACE_FORM_CANCEL = (By.XPATH, '//form[@id="workspace-form"]//button[contains(., "Отмена")]')
+    # Сообщение об ошибке валидации поля названия
+    WORKSPACE_FORM_ERROR = (By.CSS_SELECTOR, '[data-slot="field-error"]')
+    # Кнопка подтверждения удаления в диалоге удаления (destructive-вариант)
+    DELETE_WORKSPACE_CONFIRM = (By.XPATH,
+                                '//div[@data-slot="dialog-content"]'
+                                '//button[@data-variant="destructive"]')
+    # Кнопки в шапке карточки рабочего пространства (видны только для владельца пространства)
+    RENAME_WORKSPACE_BUTTON = (By.XPATH, './/button[@aria-label="Переименовать рабочее пространство"]')
+    DELETE_WORKSPACE_BUTTON = (By.XPATH, './/button[@aria-label="Удалить рабочее пространство"]')
+
+    @staticmethod
+    def workspace_card_by_title(title):
+        """Карточка рабочего пространства по заголовку на главной странице."""
+        # В названии могут встречаться кавычки — экранируем их через concat(), чтобы не сломать XPath
+        if '"' in title:
+            segments = title.split('"')
+            name_expr = 'concat(' + ", '\"', ".join(f"'{segment}'" for segment in segments) + ')'
+        else:
+            name_expr = f"'{title}'"
+        return (By.XPATH,
+                f'//section[starts-with(@id, "workspace-")][.//h2[normalize-space(.)={name_expr}]]')

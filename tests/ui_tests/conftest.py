@@ -106,6 +106,24 @@ def signup_user_cleanup():
 
 
 @pytest.fixture()
+def workspace_cleanup():
+    """Гарантирует удаление тестовых рабочих пространств через API после теста, даже
+    если тест упал до шага удаления через UI. Фикстура отдаёт список имён: тест
+    добавляет в него созданные пространства, а очистка удаляет их по имени."""
+    names = []
+    yield names
+    try:
+        auth = ApiBase.create_tokens(email_auth, password0)
+        headers = {'accept': 'application/json', 'Authorization': auth}
+        response = requests.get(f'{Links.BASE_URL}workspaces/', headers=headers)
+        for workspace in response.json():
+            if workspace['name'] in names:
+                requests.delete(f"{Links.BASE_URL}workspaces/{workspace['id']}/", headers=headers)
+    except Exception:
+        pass
+
+
+@pytest.fixture()
 @allure.step("Открыть страницу входа")
 def login_page_open(driver):
     page = LoginPage(driver)
